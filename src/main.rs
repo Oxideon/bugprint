@@ -1,16 +1,13 @@
 mod cli;
+mod commands;
+
+use std::env;
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = env::args().skip(1).collect();
 
-    match cli::parser::parse_args(args) {
-        Ok(parsed) => {
-            println!("{:#?}", parsed);
-        }
-
-        Err(error) => {
-            eprintln!("Error: {}", error);
-            std::process::exit(2);
-        }
+    if let Err(err) = cli::run(args) {
+        eprintln!("Error: {err}");
+        std::process::exit(1);
     }
 }
