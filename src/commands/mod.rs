@@ -1,5 +1,6 @@
 use crate::cli::args::CliArgs;
 pub mod help;
+pub mod init;
 
 pub fn dispatch(args: CliArgs) -> Result<(), String> {
     match args.command.as_deref() {
@@ -7,9 +8,13 @@ pub fn dispatch(args: CliArgs) -> Result<(), String> {
             help::run(args.positional.first().map(String::as_str));
             Ok(())
         }
+        Some("init") => {
+            init::run();
+            Ok(())
+        }
         Some(other) => {
             help::run(None);
-            Err(format!("Unknown or unimplemented command: {other}"))
+            Err(format!("\nUnknown or unimplemented command: {other}"))
         }
     }
 }

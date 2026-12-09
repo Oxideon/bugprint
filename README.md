@@ -60,3 +60,106 @@ Bugprint centers on five operations:
 | `bugprint config`                     | Manage Bugprint configuration, profiles, and exclusions              |
 
 ---
+
+---
+
+## What is the `.bugprint` directory and what does it do?
+
+The `.bugprint/` directory is the directory which stores the following data of the whole tool:
+
+1. _Configuration_: Settings that describe how Bugprint should behave.
+2. _Generated data_: Reports, temporary files, and cached information.
+3. _Internal metadata_: Information Bugprint needs to maintain its own operations.
+
+### 1. Proposed `.bugprint/` structure
+
+```bash
+.bugprint/ [Project workspace]
+    ├── config.toml
+    ├── Project configuration
+    ├── .gitignore [Generated data exclusions]
+    ├── reports/ [Optional]
+    └── cache/ [Optional]
+```
+
+> Initially only `config.toml` and `.gitignore` are created by the `bugprint init` command by default. The `reports/` and `cache/` directories should be created lazily, only when actually needed.
+
+### 2. Responsibilities of each file and directory
+
+#### A. `config.toml`
+
+This is the project's configuration file. It contains only project-specific settings and overrides.
+
+```toml
+schema_version = 1
+
+[project]
+name = "my-project"
+
+[collection]
+collect_git = true
+collect_dependencies = true
+collect_logs = true
+
+[privacy]
+redact_secrets = true
+
+[limits]
+max_bundle_size = "50MB"
+
+[exclusions]
+directories = [
+    "node_modules",
+    "target",
+    "vendor"
+]
+
+files = [
+    ".env",
+    ".env.*"
+]
+```
+
+#### B. `.gitignore`
+
+This file prevents generated Bugprint data from accidentally entering the project's Git history.
+
+```gitignore
+# Generated diagnostic reports
+/reports/
+
+# Temporary Bugprint data
+/cache/
+```
+
+> One important distinction: .bugprint/config.toml should normally be committed to Git.
+
+Because project configuration can be shared across a development team. Everyone working on the project can benefit from the same collection preferences and exclusions.
+
+Generated reports and temporary data, however, should remain untracked by default.
+
+#### C. `reports/`
+
+This directory stores generated diagnostic bundles when the user chooses project-local report storage.
+
+```
+reports/
+├── report-20261209-143000.bugprint
+├── report-20261209-161500.bugprint
+└── report-20261210-091200.bugprint
+```
+
+#### D. `cache/`
+
+This directory stores temporary information that can be regenerated.
+
+Potential uses:
+
+- Cached project metadata.
+- Cached dependency inspection results.
+- Temporary diagnostic processing data.
+- Intermediate information during bundle generation.
+
+> This will be introduced in the later version of this project.
+
+---
