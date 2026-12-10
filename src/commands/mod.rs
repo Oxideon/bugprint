@@ -8,10 +8,7 @@ pub fn dispatch(args: CliArgs) -> Result<(), String> {
             help::run(args.positional.first().map(String::as_str));
             Ok(())
         }
-        Some("init") => {
-            init::run();
-            Ok(())
-        }
+        Some("init") => init::run(),
         Some(other) => {
             help::run(None);
             Err(format!("\nUnknown or unimplemented command: {other}"))
